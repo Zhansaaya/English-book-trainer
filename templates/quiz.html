@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chapter_select %}
+{% block title %}Тесты{% endblock %}
+{% block page %}quiz{% endblock %}
+{% block content %}
+<h1>Тесты</h1>
+<form class="card filters" id="quiz-setup">
+  <label>Режим
+    <select name="mode">
+      {% for k, v in QUIZ_MODES.items() %}<option value="{{ k }}" {% if mode==k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Глава {{ chapter_select(chapters, chapter, empty='Все главы') }}</label>
+  <label>Вопросов <select name="count"><option>5</option><option selected>10</option><option>20</option><option>30</option><option>50</option></select></label>
+  <button class="btn primary">Начать тест</button>
+</form>
+<p class="muted small">Ошибки в тесте возвращают слово в повторение на сегодня. Для режима «Только выбранная глава» выберите главу.</p>
+
+<section id="quiz-area" hidden>
+  <div class="row-between"><span id="quiz-counter" class="muted"></span><span id="quiz-score" class="muted"></span></div>
+  <div class="bar"><span id="quiz-bar" style="width:0%"></span></div>
+  <div class="card quiz-card">
+    <div class="muted small" id="quiz-task"></div>
+    <div class="quiz-prompt" id="quiz-prompt"></div>
+    <div id="quiz-body"></div>
+    <div id="quiz-feedback" class="feedback" hidden></div>
+    <div class="row-center"><button class="btn primary" id="quiz-next" hidden>Дальше →</button></div>
+  </div>
+</section>
+<section id="quiz-result" class="card" hidden></section>
+{% endblock %}

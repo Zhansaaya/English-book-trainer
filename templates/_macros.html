@@ -1,0 +1,17 @@
+{% macro chapter_select(chapters, selected=None, name='chapter', empty='Все главы', required=False) %}
+<select name="{{ name }}" {% if required %}required{% endif %}>
+  <option value="">{{ empty }}</option>
+  {% for book, chs in chapters %}
+  <optgroup label="{{ book }}">
+    {% for c in chs %}
+    <option value="{{ c.id }}" {% if selected == c.id %}selected{% endif %}>{{ c.number }}. {{ c.title }} ({{ c.cnt }})</option>
+    {% endfor %}
+  </optgroup>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% macro bar(value, total, cls='') %}
+{% set pct = (100 * value / total) if total else 0 %}
+<div class="bar {{ cls }}" title="{{ value }} из {{ total }}"><span style="width: {{ '%.1f'|format(pct) }}%"></span></div>
+{% endmacro %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Импорт книги{% endblock %}
+{% block content %}
+<h1>Импорт книги</h1>
+<form class="card form" method="post" enctype="multipart/form-data" action="{{ url_for('import_upload') }}" data-busy="Извлекаю текст и слова… Большая книга может обрабатываться несколько минут.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Файл книги (PDF, EPUB или DOCX, до {{ max_mb }} МБ)
+    <input type="file" name="book" accept=".pdf,.epub,.docx" required></label>
+  <label>Название (необязательно)<input name="title" placeholder="Возьмётся из файла"></label>
+  <label class="check"><input type="checkbox" name="ocr" value="1" {% if not ocr %}disabled{% endif %}>
+    распознавать сканы (OCR){% if not ocr %} — <span class="muted">недоступно: не установлен Tesseract-OCR, см. README</span>{% endif %}</label>
+  <label class="check"><input type="checkbox" name="reimport" value="1"> импортировать заново, если книга уже загружена (прогресс и ваши правки сохранятся)</label>
+  <button class="btn primary">Импортировать</button>
+  <p class="muted small">Файл обрабатывается только на этом компьютере и никуда не отправляется. Он хранится в папке
+    <code>uploads</code>, которая недоступна через сайт. Из текста берутся только слова, которые в нём реально есть,
+    вместе с первым предложением-контекстом. Переводы для загруженных книг не создаются автоматически — их нужно вписать
+    в словаре (фильтр «без перевода»). Служебные слова (the, and, of …) и имена собственные пропускаются.</p>
+</form>
+
+<h2>Книги в словаре</h2>
+<div class="card">
+  <table class="table">
+    <tr><th>Книга</th><th>Глав</th><th>Слов</th><th>Без перевода</th><th>Импорт</th><th></th></tr>
+    {% for b in books %}
+    <tr>
+      <td><b>{{ b.title }}</b>{% if b.notes %}<details><summary class="small">заметки</summary><pre class="notes">{{ b.notes }}</pre></details>{% endif %}</td>
+      <td>{{ b.chapters }}</td><td>{{ b.cnt }}</td><td>{{ b.no_ru or 0 }}</td><td>{{ b.imported_at[:10] }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_book', bid=b.id) }}" data-confirm="Удалить книгу «{{ b.title }}» вместе со словами и прогрессом? Перед удалением будет сделана резервная копия.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">Книг пока нет.</td></tr>{% endfor %}
+  </table>
+  {% if preloaded_file %}
+  <form method="post" action="{{ url_for('import_preloaded') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn">{{ 'Обновить' if has_preloaded else 'Загрузить' }} готовый словарь «English Vocabulary Builder»</button>
+    <span class="muted small">Слова этой книги уже подготовлены (78 юнитов). Загружать её PDF не нужно: в нём страницы со словами — картинки.</span>
+  </form>
+  {% endif %}
+</div>
+
+<h2 id="backups">Резервные копии базы</h2>
+<div class="card">
+  <p class="muted small">Копия создаётся автоматически раз в день при запуске, а также перед импортом, удалением и восстановлением.
+    Хранятся последние 30 копий в папке <code>instance/backups</code>.</p>
+  <form method="post" action="{{ url_for('backup_now') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary">Создать копию сейчас</button>
+  </form>
+  {% if backups %}
+  <table class="table">
+    {% for name in backups[:15] %}
+    <tr><td><code>{{ name }}</code></td>
+      <td class="nowrap"><a class="btn small" href="{{ url_for('backup_download', name=name) }}">Скачать</a>
+        <form method="post" action="{{ url_for('backup_restore') }}" class="inline" data-confirm="Восстановить базу из копии {{ name }}? Текущее состояние тоже будет сохранено в копию.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="name" value="{{ name }}">
+          <button class="btn small">Восстановить</button></form></td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

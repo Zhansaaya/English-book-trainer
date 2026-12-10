@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import bar %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Учите слова из своей книги</h1>
+{% if not s.total %}
+<div class="card">
+  <p>В словаре пока нет слов. Загрузите книгу на странице «Импорт».</p>
+  <a class="btn primary" href="{{ url_for('import_book') }}">Импортировать книгу</a>
+</div>
+{% else %}
+<div class="stats">
+  <div class="stat"><b>{{ s.total }}</b><span>всего слов</span></div>
+  <div class="stat"><b>{{ s.new }}</b><span>новых</span></div>
+  <div class="stat"><b>{{ s.learning }}</b><span>изучается</span></div>
+  <div class="stat ok"><b>{{ s.learned }}</b><span>выучено</span></div>
+  <div class="stat due"><b>{{ s.due }}</b><span>повторить сегодня</span></div>
+</div>
+<div class="card">
+  <div class="row-between"><span>Выучено {{ s.percent }}%</span><span class="muted">начато {{ s.started_percent }}%</span></div>
+  {{ bar(s.learned, s.total, 'big') }}
+  <p class="muted small">Слово считается выученным, когда интервал повторения достигает 21 дня.
+    Сегодня ответов: {{ reviewed_today }}.</p>
+</div>
+<div class="actions-grid">
+  <a class="action" href="{{ url_for('review') }}"><b>Повторить</b><span>{{ s.due }} слов ждут повторения</span></a>
+  <a class="action" href="{{ url_for('flashcards', mode='new') }}"><b>Новые карточки</b><span>учить новые слова по порядку книги</span></a>
+  <a class="action" href="{{ url_for('quiz') }}"><b>Тест</b><span>7 режимов проверки</span></a>
+  <a class="action" href="{{ url_for('dictionary') }}"><b>Мой словарь</b><span>поиск, фильтры, правка переводов</span></a>
+  <a class="action" href="{{ url_for('progress') }}"><b>Прогресс</b><span>статистика по главам и история</span></a>
+  <a class="action" href="{{ url_for('grammar') }}"><b>Грамматика</b><span>145 юнитов English Grammar in Use с проверкой</span></a>
+</div>
+{% if s.review %}
+<div class="card note">
+  У {{ s.review }} слов перевод помечен «требует проверки». Это значит, что перевод подготовлен автоматически
+  или заранее и его стоит сверить. Проверенные слова можно отметить в словаре.
+  <a href="{{ url_for('dictionary', check=1) }}">Показать</a>
+</div>
+{% endif %}
+{% if last %}
+<p class="muted">Последний тест: {{ QUIZ_MODES.get(last.mode, last.mode) }} — {{ last.correct }} из {{ last.total }} ({{ last.ts[:16].replace('T',' ') }}).</p>
+{% endif %}
+<h2>Книги</h2>
+<ul class="plain">
+{% for b in books %}<li><b>{{ b.title }}</b> — {{ b.cnt }} слов</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

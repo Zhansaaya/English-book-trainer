@@ -1,0 +1,27 @@
+{% set ep = request.endpoint %}
+<div class="bw-top">
+  <div class="bw-in">
+    <a class="bw-brand" href="{{ url_for('index') }}"><span class="bw-mark">B</span>Book Words</a>
+    <nav class="bw-nav" aria-label="Разделы сайта">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if ep=='index' }}">Главная</a>
+      <a href="{{ url_for('dictionary') }}" class="{{ 'active' if ep in ('dictionary','edit_word') }}">Словарь</a>
+      <a href="{{ url_for('flashcards') }}" class="{{ 'active' if ep=='flashcards' }}">Карточки</a>
+      <a href="{{ url_for('review') }}" class="{{ 'active' if ep=='review' }}">Повторение</a>
+      <a href="{{ url_for('quiz') }}" class="{{ 'active' if ep=='quiz' }}">Тесты</a>
+      <a href="{{ url_for('grammar') }}" class="{{ 'active' if ep=='grammar' }}">Грамматика</a>
+      <a href="{{ url_for('progress') }}" class="{{ 'active' if ep=='progress' }}">Прогресс</a>
+      <a href="{{ url_for('import_book') }}" class="{{ 'active' if ep=='import_book' }}">Импорт</a>
+    </nav>
+    <div class="bw-tools">
+      <a class="bw-iconbtn {{ 'active' if ep=='settings' }}" href="{{ url_for('settings') }}" title="Озвучка" aria-label="Настройки озвучки">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </a>
+      <button type="button" class="bw-iconbtn" data-bw-theme title="Светлая / тёмная тема" aria-label="Сменить тему">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+      </button>
+      <button type="button" class="bw-iconbtn bw-burger" data-bw-burger aria-label="Меню">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</div>

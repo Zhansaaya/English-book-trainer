@@ -1,0 +1,94 @@
+/* Общие токены и шапка — подключаются на всех страницах, включая «Грамматику». */
+:root {
+  --bw-bg: #f6f1e8;
+  --bw-paper: #fffdf9;
+  --bw-sunk: #efe7da;
+  --bw-fg: #2a2723;
+  --bw-muted: #7a7166;
+  --bw-line: #e4dacb;
+  --bw-accent: #8a5a2e;
+  --bw-accent-strong: #6e4520;
+  --bw-accent-soft: #f2e7d8;
+  --bw-ok: #4a7a52;
+  --bw-ok-soft: #e5eee1;
+  --bw-bad: #a94537;
+  --bw-bad-soft: #f6e3dd;
+  --bw-warn: #8a6614;
+  --bw-warn-soft: #f8eed4;
+  --bw-shadow: 0 1px 2px rgba(60, 40, 20, .05), 0 4px 16px rgba(60, 40, 20, .05);
+  --bw-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --bw-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bw-mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bw-bg: #1b1916; --bw-paper: #24211d; --bw-sunk: #2c2823; --bw-fg: #ede6da; --bw-muted: #a69d90;
+    --bw-line: #3a352e; --bw-accent: #d9a877; --bw-accent-strong: #ecc193; --bw-accent-soft: #3a2e22;
+    --bw-ok: #8fc192; --bw-ok-soft: #22301f; --bw-bad: #e8907f; --bw-bad-soft: #3b2420;
+    --bw-warn: #e2bf6a; --bw-warn-soft: #3a3019; --bw-shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bw-bg: #1b1916; --bw-paper: #24211d; --bw-sunk: #2c2823; --bw-fg: #ede6da; --bw-muted: #a69d90;
+  --bw-line: #3a352e; --bw-accent: #d9a877; --bw-accent-strong: #ecc193; --bw-accent-soft: #3a2e22;
+  --bw-ok: #8fc192; --bw-ok-soft: #22301f; --bw-bad: #e8907f; --bw-bad-soft: #3b2420;
+  --bw-warn: #e2bf6a; --bw-warn-soft: #3a3019; --bw-shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+/* ---------- Шапка ---------- */
+.bw-top {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bw-paper) 92%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--bw-line);
+  font-family: var(--bw-sans);
+}
+.bw-in {
+  max-width: 1080px; margin: 0 auto; padding: 0 20px;
+  display: flex; align-items: center; gap: 18px; min-height: 60px;
+}
+.bw-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--bw-serif); font-size: 19px; font-weight: 600; letter-spacing: .01em;
+  color: var(--bw-fg); text-decoration: none; white-space: nowrap;
+}
+.bw-mark {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  background: var(--bw-accent); color: var(--bw-paper);
+  font-family: var(--bw-serif); font-size: 16px; font-weight: 700; font-style: italic;
+}
+.bw-nav { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+.bw-nav a {
+  position: relative; color: var(--bw-muted); text-decoration: none;
+  font-size: 15px; padding: 8px 11px; border-radius: 8px;
+}
+.bw-nav a:hover { color: var(--bw-fg); background: var(--bw-sunk); }
+.bw-nav a.active { color: var(--bw-fg); font-weight: 600; }
+.bw-nav a.active::after {
+  content: ""; position: absolute; left: 11px; right: 11px; bottom: 2px;
+  height: 2px; border-radius: 2px; background: var(--bw-accent);
+}
+.bw-tools { display: flex; gap: 6px; align-items: center; }
+.bw-iconbtn {
+  display: inline-grid; place-items: center; width: 36px; height: 36px;
+  border: 1px solid var(--bw-line); border-radius: 9px; background: var(--bw-paper);
+  color: var(--bw-fg); cursor: pointer; font-size: 1rem; text-decoration: none; padding: 0;
+}
+.bw-iconbtn:hover { background: var(--bw-sunk); }
+.bw-iconbtn.active { border-color: var(--bw-accent); color: var(--bw-accent); }
+.bw-iconbtn svg { width: 18px; height: 18px; }
+.bw-burger { display: none; }
+.bw-top :focus-visible { outline: 2px solid var(--bw-accent); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .bw-burger { display: inline-grid; }
+  .bw-in { flex-wrap: wrap; }
+  .bw-tools { margin-left: auto; }
+  .bw-nav { display: none; order: 5; width: 100%; flex-direction: column; margin: 0 0 10px; }
+  .bw-nav a { padding: 10px 12px; }
+  .bw-nav a.active::after { left: 0; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+  html.bw-nav-open .bw-nav { display: flex; }
+}

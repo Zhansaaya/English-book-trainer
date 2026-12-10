@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chapter_select %}
+{% block title %}{{ 'Повторение' if review_page else 'Карточки' }}{% endblock %}
+{% block page %}flashcards{% endblock %}
+{% block content %}
+{% if review_page %}
+<h1>Повторение</h1>
+<div class="card">
+  <p>Интервальное повторение: слова возвращаются тогда, когда вы начинаете их забывать.
+    Сегодня ждут повторения: <b>{{ s.due }}</b>.</p>
+  <div class="forecast">
+    {% for d, n in forecast %}
+      <div class="fc-day"><div class="fc-bar"><span style="height: {{ (100 * n / max_forecast)|round|int }}%"></span></div>
+        <b>{{ n }}</b><small>{{ d.strftime('%d.%m') }}</small></div>
+    {% endfor %}
+  </div>
+  <p class="muted small">Прогноз на 7 дней вперёд. Прогресс хранится в базе и не пропадает после перезапуска.</p>
+</div>
+{% else %}
+<h1>Карточки</h1>
+{% endif %}
+
+<form class="card filters" id="cards-setup">
+  <label>Какие слова
+    <select name="mode">
+      <option value="due" {% if mode=='due' %}selected{% endif %}>К повторению сегодня ({{ s.due }})</option>
+      <option value="new" {% if mode=='new' %}selected{% endif %}>Новые ({{ s.new }})</option>
+      <option value="chapter" {% if mode=='chapter' %}selected{% endif %}>Вся глава</option>
+      <option value="favorites" {% if mode=='favorites' %}selected{% endif %}>Избранные ({{ s.fav }})</option>
+      <option value="hard" {% if mode=='hard' %}selected{% endif %}>С ошибками</option>
+    </select>
+  </label>
+  <label>Глава {{ chapter_select(chapters, chapter) }}</label>
+  <label>Сколько <select name="limit"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option></select></label>
+  <label>Сторона
+    <select name="side"><option value="en">Сначала английский</option><option value="ru">Сначала русский</option></select>
+  </label>
+  <label class="check"><input type="checkbox" name="autosay" value="1"> произносить слово автоматически</label>
+  <button class="btn primary">Начать</button>
+</form>
+
+{% if request.args.get('mode') %}<span data-autostart hidden></span>{% endif %}
+<section id="cards-area" hidden>
+  <div class="row-between">
+    <span id="cards-counter" class="muted"></span>
+    <span class="muted small">Клавиши: пробел — перевернуть, 1–4 — оценка</span>
+  </div>
+  <div class="bar"><span id="cards-bar" style="width:0%"></span></div>
+  <div class="flashcard" id="card" tabindex="0">
+    <div class="card-meta" id="card-meta"></div>
+    <div class="card-front" id="card-front"></div>
+    <div class="card-back" id="card-back" hidden></div>
+  </div>
+  <div class="row-center">
+    <button class="btn" id="btn-say" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> Произнести</button>
+    <button class="btn primary" id="btn-flip" type="button">Показать ответ</button>
+  </div>
+  <div class="grades" id="grades" hidden>
+    <button class="btn g-again" data-grade="again">1 · Не знаю</button>
+    <button class="btn g-hard" data-grade="hard">2 · Трудно</button>
+    <button class="btn g-good" data-grade="good">3 · Хорошо знаю</button>
+    <button class="btn g-easy" data-grade="easy">4 · Легко</button>
+  </div>
+  <p class="muted small center" id="card-next"></p>
+</section>
+<section id="cards-done" class="card" hidden></section>
+{% endblock %}

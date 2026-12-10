@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chapter_select %}
+{% block title %}Мой словарь{% endblock %}
+{% block page %}dictionary{% endblock %}
+{% block content %}
+<h1>Мой словарь <span class="muted small">найдено: {{ total }}</span></h1>
+<form class="card filters" method="get">
+  <input type="search" name="q" value="{{ a.get('q','') }}" placeholder="Поиск по-английски или по-русски" autofocus>
+  {{ chapter_select(chapters, sel_chapter) }}
+  <select name="level">
+    <option value="">Любой уровень</option>
+    {% for k, v in LEVEL_RU.items() %}<option value="{{ k }}" {% if sel_level==k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="status">
+    <option value="">Любой статус</option>
+    {% for k, v in STATUS_RU.items() %}<option value="{{ k }}" {% if a.get('status')==k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="pos">
+    <option value="">Любая часть речи</option>
+    {% for k, v in POS_RU.items() if k %}<option value="{{ k }}" {% if a.get('pos')==k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+  </select>
+  <select name="sort">
+    <option value="">Порядок книги</option>
+    <option value="alpha" {% if a.get('sort')=='alpha' %}selected{% endif %}>По алфавиту A→Z</option>
+    <option value="alpha_desc" {% if a.get('sort')=='alpha_desc' %}selected{% endif %}>По алфавиту Z→A</option>
+    <option value="status" {% if a.get('sort')=='status' %}selected{% endif %}>По статусу</option>
+    <option value="level" {% if a.get('sort')=='level' %}selected{% endif %}>По сложности</option>
+    <option value="hard" {% if a.get('sort')=='hard' %}selected{% endif %}>Сначала с ошибками</option>
+  </select>
+  <label class="check"><input type="checkbox" name="fav" value="1" {% if a.get('fav') %}checked{% endif %}> ★ избранные</label>
+  <label class="check"><input type="checkbox" name="check" value="1" {% if a.get('check') %}checked{% endif %}> требуют проверки</label>
+  <label class="check"><input type="checkbox" name="nort" value="1" {% if a.get('nort') %}checked{% endif %}> без перевода</label>
+  <button class="btn primary">Показать</button>
+  <a class="btn" href="{{ url_for('dictionary') }}">Сбросить</a>
+</form>
+
+<form method="post" action="{{ url_for('bulk_words') }}" id="bulk-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ request.full_path }}">
+  <div class="bulk">
+    <label class="check"><input type="checkbox" id="select-all"> выбрать все на странице</label>
+    <select name="action">
+      <option value="verify">Отметить «перевод проверен»</option>
+      <option value="favorite">Добавить в избранное</option>
+      <option value="unfavorite">Убрать из избранного</option>
+      <option value="delete">Удалить</option>
+    </select>
+    <button class="btn" data-confirm-delete>Применить к выбранным</button>
+    <a class="btn ghost" href="{{ url_for('export_csv') }}">Экспорт в CSV (Excel)</a>
+  </div>
+
+  {% if not words %}<div class="card">Ничего не найдено.</div>{% endif %}
+  <div class="word-list">
+  {% for w in words %}
+    <article class="word-row" data-id="{{ w.id }}">
+      <input type="checkbox" name="ids" value="{{ w.id }}" class="row-check" aria-label="выбрать">
+      <div class="word-main">
+        <div class="word-head">
+          <button type="button" class="icon speak" data-say="{{ w.en }}" title="Произнести"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+          <span class="en">{{ w.en }}</span>
+          {% if w.pos %}<span class="tag">{{ w.pos_ru }}</span>{% endif %}
+          <span class="tag lvl{{ w.level }}">{{ LEVEL_RU.get(w.level) }}</span>
+          <span class="tag st-{{ w.status }}">{{ w.status_ru }}</span>
+          {% if w.needs_review %}<span class="tag warn" title="Перевод подготовлен автоматически или заранее — проверьте">требует проверки</span>{% endif %}
+        </div>
+        <div class="ipa">{% if w.ipa %}/{{ w.ipa }}/{% else %}<span class="muted small">транскрипция: нет данных</span>{% endif %}</div>
+        {% if w.ru %}
+          <div class="ru">{{ w.ru }}</div>
+        {% else %}
+          <div class="quick-ru"><input type="text" placeholder="Введите перевод и нажмите Enter" data-ru-for="{{ w.id }}"></div>
+        {% endif %}
+        <details class="context">
+          <summary>Контекст: {{ w.ch_number }}. {{ w.ch_title }}{% if w.section %} · {{ w.section }}{% endif %}{% if w.page %} · стр. {{ w.page }}{% endif %}</summary>
+          {% if w.meaning %}<p><span class="muted">Значение в книге:</span> {{ w.meaning }}</p>{% endif %}
+          {% if w.sentence %}
+            <p class="sentence">“{{ w.sentence }}” <button type="button" class="icon speak" data-say="{{ w.sentence }}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></p>
+            {% if w.sentence_ru %}<p class="muted">{{ w.sentence_ru }}</p>{% endif %}
+          {% else %}<p class="muted small">Предложения из книги для этого слова нет (слово дано в книге списком/на иллюстрации).</p>{% endif %}
+          <p class="muted small">Верно: {{ w.correct }} · Ошибок: {{ w.wrong }}{% if w.due_date and w.status != 'new' %} · следующее повторение: {{ w.due_date }}{% endif %} · книга: {{ w.book_title }}</p>
+        </details>
+      </div>
+      <div class="word-actions">
+        <button type="button" class="icon fav {{ 'on' if w.favorite }}" data-fav="{{ w.id }}" title="Избранное">{{ '★' if w.favorite else '☆' }}</button>
+        <a class="icon" href="{{ url_for('edit_word', wid=w.id, next=request.full_path) }}" title="Изменить"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></a>
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</form>
+
+{% if pages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a class="btn" href="{{ url_for('dictionary', page=page-1, **params) }}">← Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a class="btn" href="{{ url_for('dictionary', page=page+1, **params) }}">Вперёд →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

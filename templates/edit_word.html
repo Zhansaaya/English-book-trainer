@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Изменить слово{% endblock %}
+{% block content %}
+<h1>Изменить: {{ w.en }}</h1>
+<form method="post" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="grid2">
+    <label>Английское слово / выражение<input name="en" value="{{ w.en }}" required></label>
+    <label>Начальная форма (лемма)<input name="lemma" value="{{ w.lemma }}"></label>
+    <label>Часть речи
+      <select name="pos">{% for k, v in POS_RU.items() %}<option value="{{ k }}" {% if w.pos==k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    </label>
+    <label>Сложность
+      <select name="level">{% for k, v in LEVEL_RU.items() %}<option value="{{ k }}" {% if w.level==k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    </label>
+    <label>Транскрипция (IPA), без косых черт<input name="ipa" value="{{ w.ipa }}" placeholder="нет данных — можно вписать из словаря"></label>
+    <label>Перевод на русский<input name="ru" value="{{ w.ru }}"></label>
+  </div>
+  <label>Значение в контексте книги<textarea name="meaning" rows="2">{{ w.meaning }}</textarea></label>
+  <label>Предложение из книги<textarea name="sentence" rows="2">{{ w.sentence }}</textarea></label>
+  <label>Перевод предложения<textarea name="sentence_ru" rows="2">{{ w.sentence_ru }}</textarea></label>
+  <div class="row-wrap">
+    <label class="check"><input type="checkbox" name="checked" value="1" {% if not w.needs_review %}checked{% endif %}> перевод проверен</label>
+    <label class="check"><input type="checkbox" name="favorite" value="1" {% if w.favorite %}checked{% endif %}> ★ в избранном</label>
+    <label class="check"><input type="checkbox" name="reset_progress" value="1"> сбросить прогресс этого слова</label>
+  </div>
+  <p class="muted small">Глава: {{ w.ch_number }}. {{ w.ch_title }}{% if w.section %} · {{ w.section }}{% endif %}{% if w.page %} · стр. {{ w.page }}{% endif %}.
+    После сохранения запись считается вашей: повторный импорт книги её не перезапишет.</p>
+  <p class="small">Проверить слово во внешнем словаре (откроется сайт в новой вкладке, туда передаётся только это слово):
+    {% set core = w.core %}
+    <a href="https://dictionary.cambridge.org/dictionary/english-russian/{{ core|urlencode }}" target="_blank" rel="noopener noreferrer">Cambridge</a> ·
+    <a href="https://en.wiktionary.org/wiki/{{ core|replace(' ', '_')|urlencode }}" target="_blank" rel="noopener noreferrer">Wiktionary</a>
+  </p>
+  <div class="row-wrap">
+    <button class="btn primary">Сохранить</button>
+    <a class="btn" href="{{ next }}">Отмена</a>
+  </div>
+</form>
+<form method="post" action="{{ url_for('delete_word', wid=w.id) }}" class="danger-zone" data-confirm="Удалить слово «{{ w.en }}»? Прогресс по нему тоже удалится.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn danger">Удалить слово</button>
+</form>
+{% endblock %}

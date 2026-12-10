@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import bar %}
+{% block title %}Прогресс{% endblock %}
+{% block content %}
+<h1>Прогресс</h1>
+<div class="stats">
+  <div class="stat ok"><b>{{ s.learned }}</b><span>выучено</span></div>
+  <div class="stat"><b>{{ s.percent }}%</b><span>от всех слов</span></div>
+  <div class="stat"><b>{{ s.learning }}</b><span>изучается</span></div>
+  <div class="stat due"><b>{{ s.due }}</b><span>к повторению</span></div>
+  <div class="stat"><b>{{ streak }}</b><span>дней подряд</span></div>
+</div>
+<div class="card">{{ bar(s.learned, s.total, 'big') }}</div>
+
+<h2>История за 30 дней</h2>
+<div class="card">
+  <div class="history">
+    {% for h in history %}
+    <div class="h-day" title="{{ h.date.strftime('%d.%m') }}: ответов {{ h.n }}, верно {{ h.ok }}">
+      <div class="h-bar"><span style="height: {{ (100 * h.n / max_n)|round|int }}%"></span></div>
+      <small>{{ h.date.strftime('%d') }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted small">Высота столбика — количество ответов (карточки и тесты) за день.</p>
+</div>
+
+<div class="grid2">
+<section>
+  <h2>Последние тесты</h2>
+  <div class="card">
+  {% if quizzes %}
+    <table class="table">
+      <tr><th>Дата</th><th>Режим</th><th>Глава</th><th>Результат</th></tr>
+      {% for q in quizzes %}
+      <tr><td>{{ q.ts[:16].replace('T',' ') }}</td><td>{{ QUIZ_MODES.get(q.mode, q.mode) }}</td>
+        <td>{{ (q.ch_number ~ '. ' ~ q.ch_title) if q.ch_title else '—' }}</td>
+        <td><b>{{ q.correct }}/{{ q.total }}</b> ({{ (100*q.correct/q.total)|round|int }}%)</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}<p class="muted">Тестов пока не было.</p>{% endif %}
+  </div>
+</section>
+<section>
+  <h2>Часто забываемые слова</h2>
+  <div class="card">
+  {% if forgotten %}
+    <table class="table">
+      <tr><th>Слово</th><th>Перевод</th><th>Ошибок</th><th>Верно</th></tr>
+      {% for w in forgotten %}
+      <tr><td><button type="button" class="icon speak" data-say="{{ w.en }}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button> {{ w.en }}</td><td>{{ w.ru }}</td><td>{{ w.wrong }}</td><td>{{ w.correct }}</td></tr>
+      {% endfor %}
+    </table>
+    <a class="btn" href="{{ url_for('quiz', mode='mistakes') }}">Тест по ошибкам</a>
+    <a class="btn" href="{{ url_for('flashcards', mode='hard') }}">Карточки по ошибкам</a>
+  {% else %}<p class="muted">Ошибок пока нет.</p>{% endif %}
+  </div>
+</section>
+</div>
+
+<h2>По главам</h2>
+<div class="card">
+  <table class="table chapters">
+    <tr><th>Глава</th><th>Слов</th><th>Выучено</th><th class="wide">Прогресс</th><th>Точность</th><th></th></tr>
+    {% for c in per_chapter %}
+    <tr>
+      <td>{{ c.number }}. {{ c.title }}</td><td>{{ c.total }}</td><td>{{ c.learned or 0 }}</td>
+      <td class="wide">{{ bar(c.learned or 0, c.total) }}<small class="muted">изучается: {{ c.learning or 0 }}</small></td>
+      <td>{% set att = (c.correct or 0) + (c.wrong or 0) %}{{ ((100 * (c.correct or 0) / att)|round|int ~ '%') if att else '—' }}</td>
+      <td class="nowrap"><a href="{{ url_for('flashcards', mode='chapter', chapter=c.id) }}" title="Карточки">🃏</a>
+          <a href="{{ url_for('quiz', mode='chapter', chapter=c.id) }}" title="Тест">✅</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
