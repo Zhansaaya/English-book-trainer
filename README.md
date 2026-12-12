@@ -1,155 +1,227 @@
-# Book Words — тренажёр английских слов по книге
+<div align="center">
 
-Локальный сайт на Flask. Работает только на вашем компьютере, без интернета и платных сервисов.
+# 📖 Book Words
 
-Словарь книги **English for Everyone: English Vocabulary Builder** уже подготовлен: 78 юнитов,
-3469 слов и выражений с переводом, разделом и страницей. При первом запуске он сам загрузится в базу.
+**A local web app for learning English vocabulary and grammar from your own books**
 
-## Что умеет
+**Локальный веб-тренажёр английских слов и грамматики по вашим книгам**
 
-- **Главная:** статистика и быстрые кнопки.
-- **Мой словарь:**
-  - поиск по-английски и по-русски;
-  - фильтры по главе, уровню, статусу и части речи, по избранному, а также «требует проверки» и «без перевода»;
-  - сортировка по алфавиту, статусу, сложности и ошибкам;
-  - контекст слова: раздел, страница, значение и предложение из книги;
-  - правка, удаление, избранное, массовые действия;
-  - быстрый ввод перевода прямо в списке;
-  - экспорт в CSV для Excel.
-- **Карточки:** кнопки «Не знаю», «Трудно», «Хорошо знаю» и «Легко» (или клавиши 1–4; пробел переворачивает карточку). Карточку можно показывать с английской или с русской стороны.
-- **Повторение:** интервальное повторение по алгоритму SM-2 и прогноз на 7 дней. Слово считается выученным, когда интервал повторения достигает 21 дня.
-- **Тесты, 7 режимов:**
-  1. английский → русский;
-  2. русский → английский;
-  3. написать слово по-английски;
-  4. вставить слово в предложение из книги;
-  5. прослушать и выбрать слово;
-  6. только выбранная глава;
-  7. только слова с ошибками.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)
+![Offline](https://img.shields.io/badge/works-offline-8a5a2e)
+![No paid APIs](https://img.shields.io/badge/paid%20APIs-none-4a7a52)
 
-  В конце показывается результат и список ошибок.
-- **Прогресс:**
-  - сколько слов выучено и процент от всех;
-  - серия дней подряд;
-  - история за 30 дней;
-  - последние тесты;
-  - часто забываемые слова;
-  - таблица по главам.
-- **Импорт:**
-  - PDF, EPUB и DOCX до 100 МБ; OCR для сканов по желанию;
-  - повторный импорт без потери прогресса;
-  - удаление книги;
-  - резервные копии с восстановлением и скачиванием.
-- **Грамматика** (пункт меню «Грамматика»): тренажёр по 145 юнитам English Grammar in Use — объяснения, задания и проверка в конце юнита, смена темы. Его прогресс хранится в браузере.
-- **Озвучка** (кнопка 🔊 в меню): выбор английского голоса и скорости.
+[English](#-english) · [Русский](#-русский)
 
-## Установка и запуск в Windows
+</div>
 
-Нужен Python 3.11 или новее (https://www.python.org/downloads/). При установке отметьте **«Add python.exe to PATH»**.
+---
 
-### Вариант 1. Двойной щелчок
+## 🇬🇧 English
 
-Распакуйте архив и дважды щёлкните **`run_windows.bat`**.
+### About
 
-При первом запуске он создаст окружение и установит библиотеки. Нужен интернет примерно на минуту.
+Book Words turns a book into a personal study course. It extracts words and phrases together with the sentence they appear in, organises them by chapter, and helps you learn them with flashcards, quizzes and spaced repetition. A built-in grammar trainer covers 145 units in the style of *English Grammar in Use*.
 
-Затем запустится сайт и откроется браузер. Остановить сайт можно, закрыв это окно или нажав Ctrl+C.
+Everything runs on your computer: no account, no cloud, no paid services. The text of your books is never sent anywhere.
 
-### Вариант 2. Терминал (PowerShell или cmd)
+### Features
 
-```bat
-cd путь\к\папке\english_book_trainer
-py -m venv .venv
-.venv\Scripts\activate
+| | |
+|---|---|
+| 📚 **Dictionary** | Search in English or Russian; filter by chapter, level, status and part of speech; sort A–Z, by status or by mistakes; favourites; inline translation editing; bulk actions; CSV export for Excel |
+| 🃏 **Flashcards** | *Don't know / Hard / Good / Easy* buttons (keys 1–4, Space to flip); English-first or Russian-first |
+| 🔁 **Spaced repetition** | SM-2 algorithm with a 7-day forecast; a word counts as learned at a 21-day interval; progress survives restarts |
+| ✅ **Quizzes (7 modes)** | EN → RU · RU → EN · type the word · fill the gap in a sentence from the book · listen and choose · one chapter only · mistakes only — with a results screen at the end |
+| 📝 **Grammar** | 145 units: collapsible explanations, exercises, answer checking, a progress map |
+| 📈 **Progress** | Learned words and percentage, day streak, 30-day history, recent quizzes, most-forgotten words, per-chapter stats |
+| 📥 **Book import** | PDF, EPUB and DOCX up to 100 MB; optional OCR for scanned pages; re-import without losing progress |
+| 💾 **Backups** | Automatic daily copy of the database, plus manual backup, download and restore |
+| 🔊 **Pronunciation** | Browser speech synthesis with English voice and speed selection |
+| 🌗 **Themes** | Light and dark, shared across the whole site; responsive layout for phones |
+
+A ready-made vocabulary list (78 units, 3,469 words and phrases with translations, sections and page numbers) is included in `data/book_vocab.json` and loads automatically on first run.
+
+### Quick start
+
+You need **Python 3.11+**.
+
+**Windows (one click).** Double-click `run_windows.bat`. On first run it creates a virtual environment, installs dependencies and opens the browser.
+
+**Any OS (terminal):**
+
+```bash
+git clone <repository-url>
+cd english_book_trainer
+
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
+
 pip install -r requirements.txt
 python app.py
 ```
 
-Откройте в браузере **http://127.0.0.1:5000**.
+Then open **http://127.0.0.1:5000**.
 
-В следующие разы достаточно трёх команд:
+**PyCharm.** Open the folder → set a *Virtualenv* interpreter in `.venv` → install `requirements.txt` → right-click `app.py` → **Run 'app'**.
 
-```bat
-cd путь\к\папке\english_book_trainer
-.venv\Scripts\activate
+### Importing your own book
+
+1. Go to **Import** and choose a PDF, EPUB or DOCX file.
+2. Chapters are detected from headings such as *Chapter 1 / Unit 2 / Part 3*. If there are none, the book is split into 10-page parts.
+3. Only words that really occur in the text are extracted, each with its context sentence. Function words and proper names are skipped; common phrasal verbs (*give up*, *pick up*…) are added separately. Different forms of a word are merged.
+4. Translations are **not invented**. Use the *"no translation"* filter and type translations right in the list (Enter saves).
+5. Re-importing the same book updates words but keeps your progress, manual edits and deleted words.
+
+**OCR (optional, for scanned PDFs):** install [Tesseract-OCR](https://github.com/UB-Mannheim/tesseract/wiki), add it to `PATH`, then run `pip install -r requirements-ocr.txt`.
+
+### Where data is stored
+
+| What | Where |
+|---|---|
+| Words and progress | `instance/vocabulary.db` |
+| Backups | `instance/backups/` (the last 30 are kept) |
+| Uploaded books | `uploads/` (not served by the website) |
+| Ready-made vocabulary | `data/book_vocab.json` |
+
+`instance/` and `uploads/` are excluded from git. To move your progress to another computer, copy the `instance` folder.
+
+### Project structure
+
+```
+app.py               routes and JSON API
+database.py          SQLite schema, connection, backups
+book_parser.py       text extraction from PDF / EPUB / DOCX, OCR, file checks, chapter detection
+vocabulary.py        word extraction, normalisation, de-duplication, database import
+srs.py               spaced repetition (SM-2)
+grammar/index.html   grammar trainer
+data/                ready-made vocabulary
+templates/           Jinja2 pages
+static/css, static/js
+requirements.txt, requirements-ocr.txt, run_windows.bat
+```
+
+### Security and privacy
+
+- Listens on `127.0.0.1` only, so it is reachable from this computer alone.
+- All SQL queries are parameterised; every form and API call is protected by a CSRF token.
+- Uploads are checked by extension, content signature, structure and size, and are saved under a hash-based name. Files are only read, never executed.
+- By default only offline speech voices are used; online voices (which send text to a service) must be enabled explicitly.
+
+### Limitations
+
+- **Phonetic transcription** is not included and is shown as *"no data"*. It can be added manually.
+- **Translations** in the ready-made list are marked *"needs review"*. They can be checked and edited in the dictionary.
+- **Difficulty level** is an estimate, not an official CEFR level.
+- **Pronunciation** uses a synthetic browser voice, not a native-speaker recording.
+
+### Disclaimer
+
+This is an independent study tool. It is not affiliated with or endorsed by the publishers of *English Grammar in Use* or *English for Everyone*; all trademarks belong to their owners. The grammar exercises are original sentences written in the style of the book, not copies of it.
+
+---
+
+## 🇷🇺 Русский
+
+### О проекте
+
+Book Words превращает книгу в личный учебный курс. Он извлекает слова и выражения вместе с предложением, в котором они встретились, раскладывает их по главам и помогает выучить с помощью карточек, тестов и интервального повторения. Встроенный тренажёр грамматики охватывает 145 юнитов в стиле *English Grammar in Use*.
+
+Всё работает на вашем компьютере: без регистрации, облака и платных сервисов. Текст книг никуда не отправляется.
+
+### Возможности
+
+| | |
+|---|---|
+| 📚 **Словарь** | Поиск по-английски и по-русски; фильтры по главе, уровню, статусу и части речи; сортировка по алфавиту, статусу и ошибкам; избранное; правка перевода прямо в списке; массовые действия; экспорт в CSV для Excel |
+| 🃏 **Карточки** | Кнопки «Не знаю / Трудно / Хорошо знаю / Легко» (клавиши 1–4, пробел — перевернуть); сначала английская или русская сторона |
+| 🔁 **Интервальное повторение** | Алгоритм SM-2 с прогнозом на 7 дней; слово выучено при интервале 21 день; прогресс сохраняется после перезапуска |
+| ✅ **Тесты (7 режимов)** | EN → RU · RU → EN · написать слово · вставить слово в предложение из книги · прослушать и выбрать · только одна глава · только ошибки — с итогами в конце |
+| 📝 **Грамматика** | 145 юнитов: сворачиваемые объяснения, упражнения, проверка ответов, карта прогресса |
+| 📈 **Прогресс** | Выученные слова и процент, серия дней, история за 30 дней, последние тесты, часто забываемые слова, статистика по главам |
+| 📥 **Импорт книг** | PDF, EPUB и DOCX до 100 МБ; OCR для сканов по желанию; повторный импорт без потери прогресса |
+| 💾 **Резервные копии** | Автоматическая копия базы раз в день, а также ручное создание, скачивание и восстановление |
+| 🔊 **Озвучка** | Синтез речи в браузере с выбором английского голоса и скорости |
+| 🌗 **Темы** | Светлая и тёмная, общие для всего сайта; удобно на телефоне |
+
+Готовый словарь (78 юнитов, 3469 слов и выражений с переводами, разделами и страницами) лежит в `data/book_vocab.json` и загружается автоматически при первом запуске.
+
+### Быстрый старт
+
+Нужен **Python 3.11+**.
+
+**Windows (в один клик).** Дважды щёлкните `run_windows.bat`. При первом запуске он создаст виртуальное окружение, установит зависимости и откроет браузер.
+
+**Любая ОС (терминал):**
+
+```bash
+git clone <ссылка-на-репозиторий>
+cd english_book_trainer
+
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
+
+pip install -r requirements.txt
 python app.py
 ```
 
-> Если PowerShell пишет, что выполнение сценариев отключено, используйте `cmd`
-> или выполните один раз: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+Затем откройте **http://127.0.0.1:5000**.
 
-### Вариант 3. PyCharm
+**PyCharm.** Откройте папку → выберите интерпретатор *Virtualenv* в `.venv` → установите `requirements.txt` → правой кнопкой по `app.py` → **Run 'app'**.
 
-1. **File → Open…** и выберите папку `english_book_trainer`.
-2. **File → Settings → Project → Python Interpreter → Add Interpreter → Add Local Interpreter → Virtualenv → New**.
-   Укажите путь `.venv` внутри проекта и нажмите OK.
-3. Откройте `requirements.txt`. PyCharm предложит **Install requirements**, нажмите. Можно и в терминале PyCharm (вкладка Terminal): `pip install -r requirements.txt`.
-4. Откройте `app.py`, нажмите правой кнопкой → **Run 'app'**.
-5. В консоли появится ссылка `http://127.0.0.1:5000`. Щёлкните по ней.
+### Импорт своей книги
 
-## Где хранятся данные
+1. Откройте **Импорт** и выберите файл PDF, EPUB или DOCX.
+2. Главы определяются по заголовкам вида *Chapter 1 / Unit 2 / Part 3 / Глава 4*. Если их нет, книга делится на части по 10 страниц.
+3. Извлекаются только слова, которые действительно есть в тексте, каждое со своим предложением-контекстом. Служебные слова и имена собственные пропускаются, распространённые фразовые глаголы (*give up*, *pick up*…) добавляются отдельно. Разные формы одного слова объединяются.
+4. Переводы **не придумываются**. Включите фильтр «без перевода» и вписывайте перевод прямо в списке (Enter сохраняет).
+5. Повторный импорт той же книги обновляет слова, но сохраняет прогресс, ручные правки и удалённые слова.
+
+**OCR (по желанию, для сканов):** установите [Tesseract-OCR](https://github.com/UB-Mannheim/tesseract/wiki), добавьте его в `PATH` и выполните `pip install -r requirements-ocr.txt`.
+
+### Где хранятся данные
 
 | Что | Где |
 |---|---|
-| База (слова и прогресс) | `instance/vocabulary.db` |
-| Резервные копии | `instance/backups/` (раз в день при запуске, а также перед импортом, удалением и восстановлением; хранятся последние 30) |
-| Загруженные книги | `uploads/` (эта папка недоступна через сайт) |
-| Готовый словарь книги | `data/book_vocab.json` |
+| Слова и прогресс | `instance/vocabulary.db` |
+| Резервные копии | `instance/backups/` (хранятся последние 30) |
+| Загруженные книги | `uploads/` (недоступна через сайт) |
+| Готовый словарь | `data/book_vocab.json` |
 
-Чтобы перенести прогресс на другой компьютер, скопируйте папку `instance`.
+Папки `instance/` и `uploads/` не попадают в git. Чтобы перенести прогресс на другой компьютер, скопируйте папку `instance`.
 
-## Импорт своей книги
-
-1. Откройте **Импорт** и выберите файл. Файл проверяется:
-   - по расширению;
-   - по содержимому (сигнатура PDF или ZIP, структура DOCX и EPUB, «zip-бомбы», пароль на PDF);
-   - по размеру.
-
-   На диск файл сохраняется под безопасным именем (хеш), а не под присланным. Файл только читается и никогда не выполняется.
-2. Текст разбивается на главы по заголовкам вида *Chapter 1 / Unit 2 / Part 3 / Глава 4*. Если таких заголовков нет, книга делится на части по 10 страниц.
-3. Из текста берутся только слова, которые в нём реально есть, вместе с предложением-контекстом и главой.
-   - Служебные слова (the, of, and …) и имена собственные пропускаются.
-   - Распространённые фразовые глаголы (give up, pick up …) добавляются отдельно.
-   - Каждое слово сохраняется один раз: в главе, где оно встретилось впервые.
-4. **Переводы для загруженных книг не придумываются:** они остаются пустыми. Включите фильтр «без перевода» и вписывайте перевод прямо в списке (Enter сохраняет).
-5. Повторный импорт той же книги с галочкой «Импортировать заново» обновляет слова, но **не трогает прогресс**. Ваши ручные правки и удалённые слова тоже остаются как есть.
-
-Текст книги никуда не отправляется. Единственные внешние ссылки — «Cambridge» и «Wiktionary» на странице правки слова. Они открываются только по вашему щелчку и передают одно это слово.
-
-### OCR (по желанию, для сканированных PDF)
-
-1. Установите Tesseract-OCR для Windows: https://github.com/UB-Mannheim/tesseract/wiki. Добавьте папку `C:\Program Files\Tesseract-OCR` в переменную PATH.
-2. Выполните `pip install -r requirements-ocr.txt`.
-3. Перезапустите сайт. Галочка «распознавать сканы (OCR)» станет активной.
-
-Распознанный текст может содержать ошибки, поэтому проверьте слова после импорта.
-
-## Честно о данных
-
-- **Переводы** готового словаря сделаны с учётом темы раздела книги, но помечены **«требует проверки»**. Сверьте их и отметьте «перевод проверен», в словаре это можно сделать сразу для многих слов. Любую запись можно исправить.
-- **Транскрипций нет:** в книге их нет, а придумывать их нельзя. В карточках написано «транскрипция: нет данных». Её можно вписать вручную, посмотрев в Cambridge по ссылке на странице правки.
-- **Предложения из книги** есть у 332 слов: у идиом и выражений, для которых книга даёт пример. Остальные слова даны в книге списками и на иллюстрациях, поэтому режим «вставить слово в предложение» использует только эти 332 слова.
-- **Уровень сложности** (лёгкое, среднее, сложное) — это оценка, а не официальный уровень CEFR. Его можно изменить.
-- **Озвучка** — синтетический голос Windows или браузера, а не запись носителя языка. По умолчанию используются только голоса, работающие без интернета. Если английского голоса нет: **Параметры → Время и язык → Речь → Добавить голоса → English**. Лучше всего озвучка работает в Edge и Chrome.
-
-## Безопасность
-
-- Все SQL-запросы параметризованы.
-- Все формы и запросы изменения защищены CSRF-токеном.
-- Сайт слушает только `127.0.0.1`, то есть доступен только с этого компьютера.
-- Секретный ключ создаётся автоматически в `instance/secret_key.txt`.
-
-## Структура проекта
+### Структура проекта
 
 ```
-app.py            маршруты сайта и API
-grammar/index.html     тренажёр грамматики по юнитам
-database.py       схема SQLite, подключение, резервные копии
-book_parser.py    извлечение текста из PDF/EPUB/DOCX, OCR, проверка файлов, деление на главы
-vocabulary.py     извлечение слов, нормализация, удаление дублей, запись в базу
-srs.py            алгоритм интервального повторения (SM-2)
-data/book_vocab.json   готовый словарь книги
-templates/        страницы (Jinja2)
-static/css/style.css, static/js/app.js
+app.py               маршруты сайта и JSON API
+database.py          схема SQLite, подключение, резервные копии
+book_parser.py       извлечение текста из PDF / EPUB / DOCX, OCR, проверка файлов, поиск глав
+vocabulary.py        извлечение слов, нормализация, удаление дублей, запись в базу
+srs.py               интервальное повторение (SM-2)
+grammar/index.html   тренажёр грамматики
+data/                готовый словарь
+templates/           страницы Jinja2
+static/css, static/js
 requirements.txt, requirements-ocr.txt, run_windows.bat
 ```
+
+### Безопасность и приватность
+
+- Сайт слушает только `127.0.0.1`, поэтому доступен только с этого компьютера.
+- Все SQL-запросы параметризованы; формы и запросы к API защищены CSRF-токеном.
+- Загружаемые файлы проверяются по расширению, сигнатуре, структуре и размеру и сохраняются под именем-хешем. Файлы только читаются и никогда не выполняются.
+- По умолчанию используются только офлайн-голоса; онлайн-голоса (они отправляют текст в сервис) включаются вручную.
+
+### Ограничения
+
+- **Транскрипции** нет: показывается «нет данных», её можно вписать вручную.
+- **Переводы** готового словаря помечены «требует проверки»; их можно сверить и исправить в словаре.
+- **Уровень сложности** — это оценка, а не официальный уровень CEFR.
+- **Озвучка** — синтетический голос браузера, а не запись носителя языка.
+
+### Отказ от ответственности
+
+Это независимый учебный инструмент. Он не связан с издателями *English Grammar in Use* и *English for Everyone* и не одобрен ими; все товарные знаки принадлежат их владельцам. Упражнения по грамматике — собственные предложения в стиле книги, а не копии из неё.
